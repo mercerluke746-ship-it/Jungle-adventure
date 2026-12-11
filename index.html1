@@ -120,3 +120,8 @@
 </a-scene>
 </body>
 </html>
+<a-scene monkey-arms>
+  <a-entity id="rig" position="0 0 4">
+    <a-camera id="playerCamera" position="0 1.6 0"></a-camera>
+  </a-entity>
+</a-scene>
