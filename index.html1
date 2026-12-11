@@ -6,57 +6,86 @@
   <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
 
   <script>
-  AFRAME.registerComponent('arm-movement', {
-    init: function () {
-      this.velocity = new THREE.Vector3();
-      this.previousLeft = new THREE.Vector3();
-      this.previousRight = new THREE.Vector3();
-      this.leftReady = false;
-      this.rightReady = false;
-      this.rig = document.querySelector('#rig');
-      this.left = document.querySelector('#leftHand');
-      this.right = document.querySelector('#rightHand');
-    },
+    AFRAME.registerComponent('arm-movement', {
+      init: function () {
+        this.previousLeft = null;
+        this.previousRight = null;
+        this.up = new THREE.Vector3(0, 1, 0);
+      },
 
-    tick: function (time, delta) {
-      if (!this.rig || !this.left || !this.right) return;
-      if (!this.el.sceneEl.is('vr-mode')) return;
+      tick: function () {
+        if (!this.el.is('vr-mode')) return;
 
-      const dt = Math.min(delta / 1000, 0.04);
-      if (!dt) return;
+        const rig = document.querySelector('#rig');
+        const camera = document.querySelector('#playerCamera');
+        const left = document.querySelector('#leftHand');
+        const right = document.querySelector('#rightHand');
+        const leftArm = document.querySelector('#leftArm');
+        const rightArm = document.querySelector('#rightArm');
 
-      const rigPosition = this.rig.object3D.position;
-      const leftPosition = new THREE.Vector3();
-      const rightPosition = new THREE.Vector3();
+        if (!rig || !camera || !left || !right ||
+            !leftArm || !rightArm) return;
 
-      this.left.object3D.getWorldPosition(leftPosition);
-      this.right.object3D.getWorldPosition(rightPosition);
+        const head = new THREE.Vector3();
+        camera.object3D.getWorldPosition(head);
 
-      if (this.leftReady) {
-        const movement = this.previousLeft.clone().sub(leftPosition);
-        if (leftPosition.y < 1.15 && movement.length() > 0.005) {
-          rigPosition.add(movement);
-        }
+        const hands = [
+          { hand: left, arm: leftArm, side: -1, key: 'left' },
+          { hand: right, arm: rightArm, side: 1, key: 'right' }
+        ];
+
+        hands.forEach(item => {
+          const handPos = new THREE.Vector3();
+          item.hand.object3D.getWorldPosition(handPos);
+
+          const shoulder = new THREE.Vector3(
+            head.x + item.side * 0.23,
+            head.y - 0.35,
+            head.z
+          );
+
+          const direction = new THREE.Vector3()
+            .subVectors(handPos, shoulder);
+
+          const length = direction.length();
+
+          item.arm.object3D.position
+            .copy(shoulder)
+            .add(handPos)
+            .multiplyScalar(0.5);
+
+          item.arm.object3D.quaternion.setFromUnitVectors(
+            this.up,
+            direction.normalize()
+          );
+
+          item.arm.object3D.scale.set(1, length, 1);
+
+          const previous = item.key === 'left'
+            ? this.previousLeft
+            : this.previousRight;
+
+          if (previous && handPos.y < head.y - 0.5) {
+            const push = previous.clone().sub(handPos);
+
+            if (push.length() > 0.015) {
+              rig.object3D.position.add(push);
+            }
+          }
+
+          if (item.key === 'left') {
+            this.previousLeft = handPos.clone();
+          } else {
+            this.previousRight = handPos.clone();
+          }
+        });
       }
-
-      if (this.rightReady) {
-        const movement = this.previousRight.clone().sub(rightPosition);
-        if (rightPosition.y < 1.15 && movement.length() > 0.005) {
-          rigPosition.add(movement);
-        }
-      }
-
-      this.previousLeft.copy(leftPosition);
-      this.previousRight.copy(rightPosition);
-      this.leftReady = true;
-      this.rightReady = true;
-    }
-  });
+    });
   </script>
 </head>
 
 <body>
-<a-scene background="color: #87CEEB">
+<a-scene arm-movement background="color: #87CEEB">
 
   <a-sky color="#87CEEB"></a-sky>
 
@@ -104,24 +133,37 @@
     color="white" width="4"></a-text>
 
   <!-- Player -->
-  <a-entity id="rig" position="0 0 4" arm-movement>
-    <a-camera position="0 1.6 0"
-      look-controls></a-camera>
+  <a-entity id="rig" position="0 0 4">
+    <a-camera id="playerCamera"
+      position="0 1.6 0"
+      look-controls>
+    </a-camera>
 
+    <!-- Quest controllers -->
     <a-entity id="leftHand"
-      hand-controls="hand: left; handModelStyle: lowPoly">
+      meta-touch-controls="hand: left">
     </a-entity>
 
     <a-entity id="rightHand"
-      hand-controls="hand: right; handModelStyle: lowPoly">
+      meta-touch-controls="hand: right">
     </a-entity>
   </a-entity>
+
+  <!-- Visible monkey arms -->
+  <a-cylinder id="leftArm"
+    radius=".09" height="1"
+    color="#8B542E">
+  </a-cylinder>
+
+  <a-cylinder id="rightArm"
+    radius=".09" height="1"
+    color="#8B542E">
+  </a-cylinder>
 
 </a-scene>
 </body>
 </html>
-<a-scene monkey-arms>
-  <a-entity id="rig" position="0 0 4">
-    <a-camera id="playerCamera" position="0 1.6 0"></a-camera>
-  </a-entity>
-</a-scene>
+
+
+
+   
