@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Jungle Adventure</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+</head>
+<body>
+<a-scene background="color: #87CEEB">
+
+<a-sky color="#87CEEB"></a-sky>
+
+<!-- Grass -->
+<a-plane rotation="-90 0 0" width="100" height="100" color="#399B36"></a-plane>
+
+<!-- Trees -->
+<a-cylinder position="-5 2 -5" radius=".4" height="4" color="#704326"></a-cylinder>
+<a-sphere position="-5 4.5 -5" radius="2" color="#176B32"></a-sphere>
+
+<a-cylinder position="6 2 -8" radius=".4" height="4" color="#704326"></a-cylinder>
+<a-sphere position="6 4.5 -8" radius="2" color="#237D35"></a-sphere>
+
+<a-cylinder position="9 2 3" radius=".4" height="4" color="#704326"></a-cylinder>
+<a-sphere position="9 4.5 3" radius="2" color="#176B32"></a-sphere>
+
+<a-cylinder position="-9 2 5" radius=".4" height="4" color="#704326"></a-cylinder>
+<a-sphere position="-9 4.5 5" radius="2" color="#237D35"></a-sphere>
+
+<!-- Cabin -->
+<a-box position="0 1.5 -10" width="5" height="3" depth="4" color="#96602F"></a-box>
+<a-box position="0 3.3 -10" width="5.8" height=".5" depth="4.8" color="#54321E"></a-box>
+
+<!-- Quest board -->
+<a-box position="-4 2 -5" width="2.5" height="2" depth=".2" color="#75421F"></a-box>
+<a-text value="QUEST BOARD" position="-5.1 2.5 -4.8" color="white" width="4"></a-text>
+<a-text value="Find 5 jungle fruits!" position="-5.1 2 -4.8" color="yellow" width="4"></a-text>
+
+<!-- Welcome sign -->
+<a-text value="WELCOME TO THE JUNGLE!" position="-4 5 -6" color="white" width="8"></a-text>
+
+<!-- Player camera -->
+<a-entity position="0 0 4">
+<a-camera position="0 1.6 0"></a-camera>
+</a-entity>
+
+</a-scene>
+</body>
+</html>
+
